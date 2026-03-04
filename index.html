@@ -702,6 +702,22 @@ function startPDF(){
   },60);
 }
 
+// Convert SVG data URL → PNG data URL via canvas
+function svgToPng(svgDataUrl, w, h, cb){
+  try{
+    var img = new Image();
+    img.onload = function(){
+      var canvas = document.createElement("canvas");
+      canvas.width = w; canvas.height = h;
+      var ctx = canvas.getContext("2d");
+      ctx.drawImage(img, 0, 0, w, h);
+      cb(canvas.toDataURL("image/png"));
+    };
+    img.onerror = function(){ cb(null); };
+    img.src = svgDataUrl;
+  }catch(e){ cb(null); }
+}
+
 // ══════════════════════════════════════════
 //  BUILD PDF  (works for new AND saved reports)
 // ══════════════════════════════════════════
@@ -717,8 +733,26 @@ function buildPDF(s,saveToList){
   /* Header bar */
   doc.setFillColor(10,40,20);doc.rect(0,0,W,48,"F");
   doc.setFillColor(18,55,28);doc.ellipse(W+18,-18,78,78,"F");
-  /* Logo */
-  doc.addImage(LOGO_DATA,"SVG",10,6,70,36);
+  /* Logo — drawn with jsPDF text (no image needed) */
+  // Sun circle
+  doc.setFillColor(251,191,36); doc.circle(22,24,10,"F");
+  doc.setFillColor(254,240,138); doc.circle(22,24,5.5,"F");
+  doc.setDrawColor(251,191,36); doc.setLineWidth(1.4);
+  for(var sa=0;sa<360;sa+=45){var sr=sa*Math.PI/180;doc.line(22+13*Math.cos(sr),24+13*Math.sin(sr),22+17*Math.cos(sr),24+17*Math.sin(sr));}
+  // "BR RENEW" wordmark
+  doc.setTextColor(255,255,255);
+  doc.setFont("helvetica","bold"); doc.setFontSize(22);
+  doc.text("BR",38,20);
+  doc.setFont("helvetica","normal"); doc.setFontSize(22);
+  doc.setTextColor(134,239,172);
+  doc.text("RENEW",55,20);
+  // "SOLAR" subline
+  doc.setFont("helvetica","bold"); doc.setFontSize(9);
+  doc.setTextColor(212,168,57);
+  doc.text("SOLAR ENERGY SOLUTIONS",38,29);
+  // Gold underline
+  doc.setDrawColor(212,168,57); doc.setLineWidth(0.8);
+  doc.line(38,32,108,32);
   /* Title */
   doc.setTextColor(255,255,255);doc.setFont("helvetica","bold");doc.setFontSize(18);
   doc.text("Solar Rooftop Installation Report",88,18);
